@@ -102,45 +102,55 @@ select { padding: 4px 6px; border: 1px solid var(--rule); border-radius: var(--r
 .left { display: grid; grid-template-rows: minmax(0, auto) minmax(330px, 1fr); min-height: 0; border: 1px solid var(--rule); border-radius: var(--r); background: var(--card); overflow: hidden; }
 .right { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0; }
 
-.slip { padding: 20px 22px 16px; overflow-y: auto; }
-.slip h2 { font-size: 20px; line-height: 1.35; }
-.slip h2 + p { margin-top: 6px; color: var(--ink-2); }
-.scene { margin-bottom: 10px; color: var(--ink-2); }
-.said { margin-bottom: 12px; padding: 9px 13px; border-radius: var(--r2); }
-.said.good { background: var(--good-soft); color: #b5efd2; }
-.said.near { background: var(--warn-soft); color: #ffe09a; }
-.slip details { margin-top: 10px; }
-.slip summary { color: var(--ink-2); font-size: 13.5px; cursor: pointer; }
-.slip summary:hover { color: var(--ink); }
-.todo { margin-top: 5px; padding-left: 22px; list-style: decimal; line-height: 1.45; }
+.slip { padding: 22px 24px 12px; overflow-y: auto; }
+.slip h2 { font-size: 23px; line-height: 1.35; animation: appear .5s; }
+.scene { margin-top: 5px; color: var(--ink-2); }
+.next { display: grid; gap: 6px; margin-top: 14px; padding-left: 14px; border-left: 3px solid var(--blue); }
+.next b { color: var(--blue); font-size: 14px; }
+.next b span { color: var(--ink-2); font-weight: 400; }
+.next code, .next pre { justify-self: start; max-width: 100%; padding: 0; background: none; color: var(--ink); font: 600 16.5px/1.45 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.next.off { border-color: var(--here); }
+.next.off b { color: var(--here); }
+.help { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 14px; }
+.help button { padding: 2px 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 4px; }
+.next.solo + .help button:first-child { color: var(--blue); }
+.help button:hover, .help button[aria-expanded="true"] { color: var(--ink); text-decoration-color: currentColor; }
+.help code { padding: 0; background: none; }
+.todo { margin-top: 12px; padding-left: 22px; list-style: decimal; line-height: 1.45; }
 .todo li::marker { color: var(--ink-2); }
 .todo li + li { margin-top: 3px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.chips button { padding: 3px 10px; border: 1px solid var(--rule); border-radius: var(--r2); background: var(--raised); font: 13.5px/1.5 var(--mono); }
-.chips button:hover { border-color: var(--edge); }
-.chips button[aria-expanded="true"] { border-color: var(--blue); background: var(--blue-soft); }
-.slip .card { margin-top: 10px; }
-.hints { display: grid; gap: 6px; margin-top: 14px; }
+.slip .card { margin-top: 12px; padding: 0 0 0 14px; border: 0; border-left: 2px solid var(--edge); border-radius: 0; background: none; }
+.hints { display: grid; gap: 6px; margin-top: 12px; }
 .hints li { position: relative; padding-left: 18px; }
 .hints li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--here); }
-.answer { display: grid; gap: 4px; margin-top: 10px; padding: 10px 14px; border-radius: var(--r2); background: var(--well); color: #b5efd2; }
+.answer { display: grid; gap: 4px; margin-top: 10px; padding-left: 18px; color: #b5efd2; }
 .answer > code { padding: 0; background: none; }
 .answer pre { font: 13.5px/1.45 var(--mono); white-space: pre-wrap; }
 
 /* ---------- terminal: the prompt follows the output, the explanation follows the prompt ---------- */
 .shell { display: flex; flex-direction: column; min-height: 0; }
-.term { flex: 0 1 auto; min-height: 0; max-height: 44%; margin: 0 14px; padding: 10px 12px 3px; border-radius: 9px; background: var(--well); overflow-y: auto; font: 13.5px/1.5 var(--mono); cursor: text; }
-.term:not(:has(.entry, .o)) { display: none; }
+/* Only what a real terminal shows is in the dark block. Every explanation stays outside of it. */
+.console { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 92px; max-height: 60%; margin: 8px 16px 0; border: 1px solid var(--edge); border-radius: 10px; background: #06080c; overflow: hidden; }
+.console:focus-within { border-color: var(--blue); }
+.console:has(.wins) { border-color: var(--good); }
+.term { flex: 0 1 auto; min-height: 0; padding: 12px 16px 0; overflow-y: auto; font: 14px/1.55 var(--mono); cursor: text; }
+.entry:not(:last-child) { opacity: .7; }
+/* What the last command did. */
+.note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; font-size: 16px; line-height: 1.45; }
+.note.good { color: #9fe8c4; }
+.note.good svg { display: inline; margin-right: 7px; vertical-align: -2px; stroke-width: 2.6; }
+.note.past, .note .near { color: #ffe09a; }
+.note .near { margin-top: 5px; }
+.when { font-size: 13.5px; }
+.note .keys { color: var(--ink-2); margin-top: -3px; }
 .entry { margin-bottom: 7px; }
 .cmd, .o { white-space: pre-wrap; overflow-wrap: anywhere; }
 .pw { color: var(--blue); }
 .pb { color: var(--here); }
 .pd { color: var(--ink-2); }
-.cmd.now { flex: none; display: flex; align-items: center; margin: 10px 14px 0; padding: 11px 13px; border: 1px solid var(--edge); border-radius: 9px; background: var(--well); font: 15.5px/1.5 var(--mono); white-space: pre; }
-.cmd.now:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
-.cmd.now.wins { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.cmd.now { flex: 1 0 auto; display: flex; align-items: start; padding: 5px 16px 14px; font: 15px/1.5 var(--mono); white-space: pre; cursor: text; }
+.term:not(:has(.entry, .o)) + .cmd.now { padding-top: 14px; }
 .cmd.now input { flex: 1; padding: 0; border: 0; outline: 0; background: none; caret-color: var(--here); }
-.enter { flex: none; margin-left: 10px; color: var(--good); font: 600 13px var(--body); }
 .o { color: #c3cad8; }
 .o.err, .o.del, .o.deletion { color: var(--red); }
 .o.add { color: var(--good); }
@@ -149,7 +159,7 @@ select { padding: 4px 6px; border: 1px solid var(--rule); border-radius: var(--r
 .o.bold { font-weight: 700; }
 .o.dim { color: var(--ink-2); }
 
-.below { flex: 1 1 0; padding: 12px 22px 16px; overflow-y: auto; }
+.below { flex: 1 1 0; padding: 18px 24px 16px; overflow-y: auto; }
 .words { font-size: 14.5px; line-height: 1.4; }
 .words.idle { color: var(--ink-2); }
 .words li { display: grid; grid-template-columns: fit-content(48%) minmax(0, 1fr); align-items: baseline; gap: 11px; padding: 3px 0; --c: var(--blue); }
@@ -174,10 +184,8 @@ select { padding: 4px 6px; border: 1px solid var(--rule); border-radius: var(--r
 
 /* ---------- what happens, in one sentence ---------- */
 .tell { margin-bottom: 12px; }
-.which { display: flex; align-items: center; gap: 10px; min-height: 28px; color: var(--ink-2); font-size: 13.5px; }
-.which p { flex: 1; }
+.which { color: var(--ink-2); font-size: 14px; }
 .wins .which { color: var(--good); font-weight: 600; }
-.past .which { color: var(--here); }
 .not .which { color: var(--red); }
 .what { font-size: 16.5px; line-height: 1.4; font-weight: 600; text-wrap: pretty; }
 .what ol { display: grid; gap: 3px; padding-left: 20px; list-style: decimal; font-size: 15px; font-weight: 400; }
@@ -353,6 +361,9 @@ kbd { padding: 1px 7px; border: 1px solid var(--edge); border-radius: 5px; backg
   .zone > header { min-height: 0; }
   .way { padding: 7px 0; }
   .way svg { transform: rotate(90deg); }
+}
+@media (min-width: 1001px) and (max-height: 720px) {
+  .left { grid-template-rows: minmax(0, auto) minmax(250px, 1fr); } /* what to do next goes before room for old output */
 }
 @media (max-width: 1100px) {
   .home .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
