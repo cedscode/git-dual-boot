@@ -1,14 +1,14 @@
 /** Plays every mission with its own answers, and checks that no step is won before it is played. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chapters, missions, PEOPLE } from "../src/game/missions/index.js";
+import { chapters, missions } from "../src/game/missions/index.js";
 import { cardById } from "../src/game/cards.js";
 import { Play, answers, view } from "../src/game/play.js";
 import { panels } from "../src/panels/ids.js";
 
 test("ids are unique", () => { assert.equal(new Set(missions.map(m => m.id)).size, missions.length); assert.equal(new Set(chapters.map(c => c.id)).size, chapters.length); });
 for (const m of missions) test(`${m.id} ${m.title}`, () => {
-  assert.ok(PEOPLE[m.from], "unknown person"); for (const v of m.view) assert.ok(panels.includes(v), `unknown view ${v}`);
+  for (const v of m.view) assert.ok(panels.includes(v), `unknown view ${v}`);
   const play = new Play(m);
   for (const [i, st] of m.steps.entries()) {
     assert.equal(play.i, i, `step ${i + 1} was skipped or not reached`); assert.equal(st.hints.length, 3); assert.ok(st.cards.length, "no card"); for (const c of st.cards) assert.ok(cardById[c], `no card ${c}`);

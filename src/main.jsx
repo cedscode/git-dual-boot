@@ -7,6 +7,6 @@ import "./styles.css";
 class Net extends Component {
   state = { bug: null };
   static getDerivedStateFromError(bug) { return { bug }; }
-  render() { return this.state.bug ? <main className="wait"><div><h1>The game stopped.</h1><p>{String(this.state.bug.message)}</p><p>Finished steps are saved. <a href="#/" onClick={() => setTimeout(() => location.reload())}>Reload at the station</a></p></div></main> : this.props.children; }
+  render() { return this.state.bug ? <main className="wait"><div><h1>The game stopped.</h1><p>{String(this.state.bug.message)}</p><p>Finished steps are saved. <a href="#/" onClick={() => setTimeout(() => location.reload())}>Reload</a></p></div></main> : this.props.children; }
 }
 createRoot(document.getElementById("root")).render(<StrictMode><Net><App /></Net></StrictMode>);

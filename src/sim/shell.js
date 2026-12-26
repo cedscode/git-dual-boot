@@ -49,7 +49,7 @@ const tools = {
   },
   mv(x, [a, b]) { if (!a || !b) die("mv: missing file operand", 1); const p = needHere(x, a); let q = needHere(x, b); if (!has(x.s.files, p)) die(`mv: cannot stat '${a}': No such file or directory`, 1); if (isDir(x.s, q)) q += "/" + p.split("/").pop(); x.s.files[q] = x.s.files[p]; if (p !== q) delete x.s.files[p]; x.frame(`${p} is now called ${q}, only in the working tree.`); },
   cp(x, [a, b]) { if (!a || !b) die("cp: missing file operand", 1); const p = needHere(x, a); let q = needHere(x, b); if (!has(x.s.files, p)) die(`cp: cannot stat '${a}': No such file or directory`, 1); if (isDir(x.s, q)) q += "/" + p.split("/").pop(); x.s.files[q] = x.s.files[p]; x.frame(`A copy, ${q}, is in the working tree.`); },
-  edit(x, [a]) { if (!a) die("Which file? For example: edit signals.txt", 1); const p = needHere(x, a); if (isDir(x.s, p)) die(`${a} is a folder.`, 1); x.editor = { path: p, text: x.s.files[p] ?? "" }; },
+  edit(x, [a]) { if (!a) die("Which file? For example: edit services.txt", 1); const p = needHere(x, a); if (isDir(x.s, p)) die(`${a} is a folder.`, 1); x.editor = { path: p, text: x.s.files[p] ?? "" }; },
   clear(x) { x.clear = true; },
   help(x) { x.out("git …   gh …   ls  cat  echo \"text\" > FILE  edit FILE  touch  mkdir  mv  cp  rm  cd  pwd  clear"); },
   git, gh

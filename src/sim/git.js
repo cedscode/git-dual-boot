@@ -62,7 +62,7 @@ export function decorate(s, id) {
 }
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], two = n => String(n).padStart(2, "0");
 const date = t => { const d = new Date(t); return `${DAY[d.getUTCDay()]} ${MON[d.getUTCMonth()]} ${d.getUTCDate()} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:00 ${d.getUTCFullYear()} +0000`; };
-function entry(x, c, pre = "") { const P = pre ? pre.replace("*", "|") : ""; x.out(`${pre}commit ${c.id}${decorate(x.s, c.id)}`, "id"); if (c.parents.length > 1) x.out(`${P}Merge: ${c.parents.map(s7).join(" ")}`); x.out(`${P}Author: ${c.by} <${c.by}@twin-junction.example>`); x.out(`${P}Date:   ${date(c.t)}`); x.out(P.trimEnd()); for (const l of c.msg.split("\n")) x.out(`${P}    ${l}`); }
+function entry(x, c, pre = "") { const P = pre ? pre.replace("*", "|") : ""; x.out(`${pre}commit ${c.id}${decorate(x.s, c.id)}`, "id"); if (c.parents.length > 1) x.out(`${P}Merge: ${c.parents.map(s7).join(" ")}`); x.out(`${P}Author: ${c.by} <${c.by}@local.example>`); x.out(`${P}Date:   ${date(c.t)}`); x.out(P.trimEnd()); for (const l of c.msg.split("\n")) x.out(`${P}    ${l}`); }
 
 /** The drawing of git log --graph. */
 function graph(x, ids, show) {

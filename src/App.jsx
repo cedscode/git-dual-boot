@@ -12,7 +12,7 @@ export default function App() {
   useEffect(() => { const f = () => { setRoute(read()); window.scrollTo(0, 0); }, q = matchMedia("(prefers-reduced-motion: reduce)"), g = e => setSys(e.matches); window.addEventListener("hashchange", f); q.addEventListener("change", g); return () => { window.removeEventListener("hashchange", f); q.removeEventListener("change", g); }; }, []);
   const go = useCallback(to => { location.hash = `#/${to}`; }, []), motion = p?.settings.motion, calm = motion === "less" || (motion !== "full" && sys);
   useEffect(() => { document.documentElement.dataset.motion = calm ? "less" : "full"; }, [calm]);
-  if (!p) return <main className="wait">Reading the timetable…</main>;
+  if (!p) return <main className="wait">Loading…</main>;
   const set = x => update(q => ({ ...q, settings: { ...q.settings, ...x } })), m = view === "m" ? byId[arg] : view === "p" ? sceneById[arg] : null;
   return m ? <Mission key={arg} m={m} {...{ p, update, set, go, calm }} /> : <Home {...{ p, sync, update, set, go }} />;
 }
