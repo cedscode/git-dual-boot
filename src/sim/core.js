@@ -8,8 +8,8 @@ export const clone = x => structuredClone(x);
 export const has = (o, k) => Object.hasOwn(o, k);
 
 export const world = (o = {}) => ({
-  folder: "yard", inside: true, init: false, files: {}, dirs: [], index: {}, commits: {}, refs: {}, tags: {}, head: { ref: "main" },
-  remotes: {}, track: {}, up: {}, stash: [], reflog: [], op: null, prev: null, config: { "user.name": ME, "user.email": `${ME}@twin-junction.example`, "init.defaultBranch": "main" }, hub: {}, seq: 0, ...o
+  folder: "app", inside: true, init: false, files: {}, dirs: [], index: {}, commits: {}, refs: {}, tags: {}, head: { ref: "main" },
+  remotes: {}, track: {}, up: {}, stash: [], reflog: [], op: null, prev: null, config: { "user.name": ME, "user.email": `${ME}@local.example`, "init.defaultBranch": "main" }, hub: {}, seq: 0, ...o
 });
 export const repo = (name, o = {}) => ({ name, def: "main", commits: {}, branches: {}, tags: {}, prs: [], protect: [], reviewer: null, forkOf: null, ...o });
 

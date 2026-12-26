@@ -30,7 +30,7 @@ export function layout(commits, labels, { def = "main", lost = new Set() } = {})
   const pile = {}, out = [...labels].sort((a, b) => (b.head ? 1 : 0) - (a.head ? 1 : 0) || k(a) - k(b)).map(l => ({ ...l, i: pile[l.id] = (pile[l.id] ?? -1) + 1 }));
   return {
     nodes: ids.map(id => ({ id, c: commits[id], col: col.get(id), lane: at.get(id), lost: lost.has(id) })), labels: out, lanes: lanes.length, cols: ids.length,
-    edges: ids.flatMap(id => commits[id].parents.filter(p => col.has(p)).map((p, i) => ({ key: `${id}-${i}`, from: p, to: id, second: i > 0, lost: lost.has(id) }))),
+    edges: ids.flatMap(id => commits[id].parents.filter(p => col.has(p)).map((p, i) => ({ key: `${commits[id].seq}-${i}`, from: p, to: id, second: i > 0, lost: lost.has(id) }))),
     high: lanes.map((_, n) => Math.max(0, ...ids.filter(id => at.get(id) === n).map(id => (pile[id] ?? -1) + 1)))
   };
 }

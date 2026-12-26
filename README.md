@@ -1,6 +1,6 @@
-# Twin Junction
+# Git Visualizer
 
-Learn Git and GitHub by typing real commands, and watch what each one does: every node, label and file moves on screen, step by step.
+Learn Git and GitHub by typing real commands. While you type, you see what each word means and what the command would do, on a map of the four places where work can be.
 
 Git and GitHub are simulated in the browser. Nothing you type there touches your own repositories or your GitHub account.
 
@@ -12,54 +12,58 @@ npm run dev
 
 It opens at http://localhost:5180. Ctrl+C in the terminal stops it. On a fresh copy of the folder, run `npm install` once first.
 
-## What is in it
+Start with the **Tutorial** on the home page. It takes about 5 minutes and explains the screen while you use it.
 
-- **7 chapters, 37 missions**, about 4 hours: the three places, branches and merges, undoing things, GitHub, pull requests, rewriting history, real accidents.
-- **A playground** with three scenes and no task.
-- **Any way that works counts.** The game looks at the repository, not at which command you typed.
+## The map
 
-## The views
+Everything to read is in one card on the left: the task, your line, and what the line does. The map is on the right. Work moves from left to right, and the places never change their position.
 
-Every frame on the right has the same tabs, so any view fits anywhere. A view that is already open in another frame trades places.
+| Place | Holds | Gets there with |
+|---|---|---|
+| 1 Your folder | The files you work on, with the lines you changed | editing |
+| 2 Staging | What the next commit will save | `git add` |
+| 3 Commits | Saved versions, newest on top, with branches, HEAD, tags and `origin/…` | `git commit` |
+| 4 GitHub | The copy on the internet, with pull requests | `git push` |
 
-| View | Shows |
-|---|---|
-| Nodes | Your commits as a track plan, with branches, HEAD, tags, `origin/…`, and lost nodes. Left to right, or top to bottom |
-| Files | Every file in the working tree, the staging area and the last commit. Equal letters mean equal text |
-| Steps | Every command taken apart into its moves, with a lamp for each place it touched |
-| GitHub | The repositories there, with pull requests and reviews. The buttons type the `gh` command for you |
-| Commands | What every command and every piece of it means |
+- **While you type:** the map shows the result before you press Enter. Dashed means not real yet.
+- **Now and Goal:** the switch shows the same map as it is, or as it should be at the end of the step.
+- **Marks on a place:** "to do" when the step changes it, "changed" when something moved but the step is not finished, "done" when your line finishes it.
+- **After Enter:** the command runs one move at a time. You can step back through everything you did.
+- **Under the prompt:** every word of your line, explained while you type it.
 
-Each mission suggests two views. **Pin views** keeps yours in every mission.
+"Map key", "Commands" and "History" at the top open beside the map. Click a file or a commit to see what is in it.
 
 ## Keys
 
 | Key | Does |
 |---|---|
-| Alt+Left, Alt+Right | One move back or forward, through everything you did |
-| Alt+1 to Alt+5 | Change the view in the first frame |
+| Tab, Up, Down | Complete a word, walk through old lines |
 | F1 | A hint. The fourth one is the full answer |
 | F2 | Open the commands |
-| Tab, Up, Down | Complete a word, walk through old lines |
+| F3 | Switch between Now and Goal |
+| Alt+Left, Alt+Right | One move back or forward |
+
+There are 37 missions in 7 chapters, about 4 hours, and a playground without tasks. Any way that works counts: the game looks at the repository, not at which command you typed.
 
 ## Your progress
 
-It is saved in `progress.json` in this folder, with a second copy in the browser. "Reset progress" on the station starts again from zero.
+It is saved in `progress.json` in this folder, with a second copy in the browser. "Reset progress" on the home page starts again from zero.
 
 ## Folders
 
 | Folder | What it holds |
 |---|---|
-| `src/sim` | The simulated Git, GitHub and shell. Every command records each of its moves as a frame |
-| `src/game` | Missions, command cards, playground, the recording, progress |
-| `src/panels` | The interchangeable views |
-| `src/components`, `src/views` | Terminal, editor, mission screen, station |
-| `test` | Plays every mission with its own answers and checks every frame of the graph |
+| `src/sim` | The simulated Git, GitHub and shell. Every command records each of its moves |
+| `src/game` | Missions, tutorial, command cards, live preview and goals (`live.js`), playground, progress |
+| `src/panels` | The map and its places, and the panel beside it |
+| `src/components`, `src/views` | Terminal, editor, tutorial guide, mission screen, home page |
+| `test` | Plays every mission letter by letter, and checks every picture |
 
 ## Add or swap parts
 
-- **A view:** write a component in `src/panels`, add a line to `src/panels/index.js` and its id to `src/panels/ids.js`. The top of `index.js` lists what a view gets.
-- **A chapter:** add a file to `src/game/missions` and list it in `index.js` there.
+- **A place on the map:** add a `Zone` in `src/panels/Map.jsx`.
+- **A card of the tutorial:** add an entry to `guide` in `src/game/tutorial.js`: what it points at, its text, and when it is done.
+- **A chapter:** add a file to `src/game/missions` and list it in `index.js` there. The goal picture comes from the step's own answer.
 - **A playground scene:** add an entry to `src/game/playground.js`.
 
 ## Tests
