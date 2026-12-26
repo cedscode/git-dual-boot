@@ -1,0 +1,43 @@
+/** Chapter 6: moving and copying nodes. */
+import { step as S } from "../play.js";
+import { T1, start } from "./01-three-places.js";
+import { shared } from "./04-github.js";
+const SIG = "north=green\nsouth=red\n", base = k => { start(k); return k.commit("Add signals", { "signals.txt": SIG }); }, R = "ced/yard";
+
+export default {
+  id: "rewrite", name: "Turntable", topic: "Rewriting history", blurb: "Rebase, cherry-pick, squash, tags. For nodes that only you have.",
+  missions: [
+    { id: "f1", title: "A new starting point", mins: 6, view: ["nodes", "steps"], from: "mika", scene: "My freight branch started last week, and main has moved since. I want it to look as if I had started today.", setup: k => { base(k).sh("git switch -c freight").commit("Add the coal train", { "freight.txt": "05:30 Coal\n" }).commit("Add the milk train", { "freight.txt": "05:30 Coal\n06:10 Milk\n" }).sh("git switch main").commit("Open the south signal", { "signals.txt": "north=green\nsouth=green\n" }).sh("git switch freight").quiet(); },
+      steps: [
+        S("Put your nodes on top of `main`. You are on `freight`.", ["Not merge. You give the branch a new base.", "`git rebase` and the branch you want to stand on.", "`git rebase main`"], "git rebase main", "Two new nodes with new names. The old ones are fading, look closely.", p => p.on === "freight" && !p.op && p.holds("freight", p.id("main")) && p.count("freight") === 5, { cards: ["git rebase"], near: p => p.node("HEAD")?.parents.length === 2 && "That was a merge. Rewind, and rebase." }),
+        S("Bring `freight` into `main`.", ["Step onto main first.", "Then merge.", "`git switch main` then `git merge freight`"], ["git switch main", "git merge freight"], "After a rebase the merge is always a fast-forward. One straight line.", p => p.on === "main" && p.id("main") === p.id("freight"), { cards: ["git switch", "git merge"] })
+      ] },
+    { id: "f2", title: "Rebase with an argument", mins: 8, view: ["nodes", "files"], from: "otto", scene: "Same again, but this time the Quarry train is in the way.", setup: k => { base(k).sh("git switch -c quarry").commit("Quarry at 09:20", { "timetable.txt": T1.replace("09:10", "09:20") }).commit("Add the depot", { "depot.txt": "three tracks\n" }).sh("git switch main").commit("Quarry at 09:15", { "timetable.txt": T1.replace("09:10", "09:15") }).sh("git switch quarry").quiet(); },
+      steps: [
+        S("Start the rebase onto `main`.", ["The same command as last time.", "It will stop in the middle.", "`git rebase main`"], "git rebase main", "Git plays one node at a time, and it stopped at the first. HEAD is detached while that goes on.", p => p.op === "rebase", { cards: ["git rebase"] }),
+        S("Quarry leaves at `09:20`. Solve it in `timetable.txt` and stage the file.", ["Edit as with a merge.", "Then `git add`.", "edit the file, then `git add timetable.txt`"], [{ edit: "timetable.txt", text: T1.replace("09:10", "09:20") }, "git add timetable.txt"], "In a rebase HEAD is main's side, and the other side is your own node. The other way round.", p => p.op === "rebase" && !p.s.op.conflicts.length && p.s.index["timetable.txt"] === T1.replace("09:10", "09:20"), { cards: ["conflict", "git add"], near: p => p.s.index["timetable.txt"] && !p.s.op?.conflicts.length && "Staged, but the text is not right yet: three lines, Quarry at 09:20, no markers." }),
+        S("Let the rebase go on.", ["Not commit.", "`git rebase` with an option.", "`git rebase --continue`"], "git rebase --continue", "The second node had no conflict, so it went through by itself.", p => !p.op && p.on === "quarry" && p.count("quarry") === 5 && p.holds("quarry", p.id("main")), { cards: ["git rebase"] })
+      ] },
+    { id: "f3", title: "Just that one", mins: 5, view: ["nodes", "steps"], from: "juno", scene: "On the branch experiment there are three nodes. Two are nonsense, one repairs the brakes. We need the brakes today.", setup: k => { base(k).sh("git switch -c experiment").commit("Paint the engine pink", { "engine.txt": "colour=pink\n" }).commit("Repair the brakes", { "brakes.txt": "tested, twice\n" }).commit("Replace whistle with trumpet", { "whistle.txt": "trumpet\n" }).sh("git switch main").quiet(); },
+      steps: [
+        S("Find the id of `Repair the brakes`.", ["The log of another branch.", "Give its name.", "`git log --oneline experiment`"], "git log --oneline experiment", "You can read the log of any branch without going there.", p => p.ran(/^git (log|show)/) && p.saw("Repair the brakes"), { cards: ["git log"] }),
+        S("Copy only that node to `main`.", ["You pick one cherry.", "`git cherry-pick` and the id. `experiment~1` works as well.", "`git cherry-pick experiment~1`"], "git cherry-pick experiment~1", "The same change with a new parent, so a new node. The original stays where it is.", p => p.on === "main" && p.count("main") === 3 && p.tree("main")["brakes.txt"] && !p.tree("main")["engine.txt"], { cards: ["git cherry-pick"], near: p => p.tree("main")["engine.txt"] && "The pink engine came along. Rewind." })
+      ] },
+    { id: "f4", title: "Tidy up before the visit", mins: 8, view: ["nodes", "hub"], from: "mika", scene: "Three nodes called wip are on your branch, and they are pushed already. Nobody else uses the branch. Make it one.", setup: k => { shared(k, { protect: ["main"] }).sh("git switch -c depot").commit("wip", { "depot.txt": "one track\n" }).commit("wip 2", { "depot.txt": "two tracks\n" }).commit("wip 3", { "depot.txt": "three tracks\n" }).sh("git push -u origin depot"); },
+      steps: [
+        S("Turn the three nodes into one: `Plan the depot`.", ["Back three nodes, but keep the changes staged.", "`git reset --soft HEAD~3`, then commit.", "`git reset --soft HEAD~3` then `git commit -m \"Plan the depot\"`"], ["git reset --soft HEAD~3", "git commit -m \"Plan the depot\""], "One node with everything in it. In real life `git rebase -i` does this too.", p => p.on === "depot" && p.count("depot") === 3 && p.msg("depot") === "Plan the depot" && /three/.test(p.tree("depot")["depot.txt"]), { cards: ["git reset", "git commit"] }),
+        S("Try a normal push.", ["It will be rejected.", "Look at the nodes to see why.", "`git push`"], "git push", "GitHub still has the old three. Your branch does not contain them any more.", p => /^git push\s*$/.test(p.r?.line.trim() ?? "") && p.r.code !== 0, { cards: ["git push"] }),
+        S("Replace the branch on GitHub, the careful way.", ["This time force is right: it is your own branch.", "The careful kind looks first.", "`git push --force-with-lease`"], "git push --force-with-lease", "It would have refused if someone else had pushed in the meantime.", p => p.tip(R, "depot").id === p.id("depot"), { cards: ["git push --force-with-lease"] })
+      ] },
+    { id: "f5", title: "Version one", mins: 5, view: ["nodes", "hub"], from: "juno", scene: "This timetable goes to the printer. In a year I want to know exactly which one it was.", setup: k => { shared(k); },
+      steps: [
+        S("Nail a tag `v1.0` to this node, with a message.", ["A tag is a label that never moves.", "`-a` for the name, `-m` for the message.", "`git tag -a v1.0 -m \"First printed timetable\"`"], "git tag -a v1.0 -m \"First printed timetable\"", "Branches wander, tags stay.", p => p.s.tags["v1.0"]?.msg, { cards: ["git tag"], near: p => p.s.tags["v1.0"] && "The tag has no message. `git tag -d v1.0`, then again with `-a` and `-m`." }),
+        S("Send the tag to GitHub.", ["A normal push leaves tags at home.", "Push it by name.", "`git push origin v1.0`"], "git push origin v1.0", "On GitHub, a tag can become a release.", p => p.hub(R).tags["v1.0"], { cards: ["git push", "git tag"] })
+      ] },
+    { id: "f6", title: "One straight line", solo: true, mins: 6, view: ["nodes", "hub"], from: "mika", scene: "Your push will be rejected, because I was faster. But I do not want to see a merge node.", setup: k => { shared(k).commit("Add the depot", { "depot.txt": "three tracks\n" }); k.mate(R, "main", "Add the ferry", { "ferry.txt": "every hour\n" }); },
+      steps: [
+        S("Get Mika's node and put yours on top.", ["Pull, but not with a merge.", "`--rebase`", "`git pull --rebase`"], "git pull --rebase", "Your node was played again after Mika's.", p => p.holds("main", p.tip(R, "main").id) && p.node("main").parents.length === 1 && p.count("main") === 4 && !p.op, { cards: ["git pull", "git rebase"], near: p => p.node("main")?.parents.length === 2 && "There is a merge node. Rewind." }),
+        S("Push.", ["No force needed.", "Two words.", "`git push`"], "git push", "One straight line. Many teams set `pull.rebase` to true for this.", p => p.tip(R, "main").id === p.id("main"), { cards: ["git push"] })
+      ] }
+  ]
+};
