@@ -40,15 +40,15 @@ const tools = {
   },
   cat(x, args) { if (!args.length) die("cat: which file?", 1); for (const a of args) { const p = needHere(x, a); if (!has(x.s.files, p)) die(`cat: ${a}: ${isDir(x.s, p) ? "Is a directory" : "No such file or directory"}`, 1); if (x.s.files[p]) for (const l of x.s.files[p].replace(/\n$/, "").split("\n")) x.out(l, /^(<{7}|={7}|>{7})/.test(l) ? "err" : ""); } },
   echo(x, args) { x.out(args.join(" ")); },
-  touch(x, args) { for (const a of args) { const p = needHere(x, a); x.s.files[p] ??= ""; } x.frame(`${args.join(", ")} is in the working tree.`); },
+  touch(x, args) { for (const a of args) { const p = needHere(x, a); x.s.files[p] ??= ""; } x.frame(`${args.join(", ")} is in your folder.`); },
   mkdir(x, args) { for (const a of args.filter(a => a[0] !== "-")) { const p = needHere(x, a); if (isDir(x.s, p)) die(`mkdir: cannot create directory '${a}': File exists`, 1); x.s.dirs.push(p); } x.frame("New folder. Git does not track empty folders, only files."); },
   rm(x, args) {
     const r = args.some(a => /^-\w*r/i.test(a)), f = args.some(a => /^-\w*f/.test(a)); let n = 0;
     for (const a of args.filter(a => a[0] !== "-")) { const p = needHere(x, a); if (p === ".git") die("Deleting .git would throw away the whole history. The simulator does not do that.", 1); if (has(x.s.files, p)) { delete x.s.files[p]; n++; } else if (isDir(x.s, p) && p !== ".") { if (!r) die(`rm: cannot remove '${a}': Is a directory`, 1); under(x.s, p).forEach(q => { delete x.s.files[q]; n++; }); x.s.dirs = x.s.dirs.filter(d => d !== p); } else if (!f) die(`rm: cannot remove '${a}': No such file or directory`, 1); }
-    if (n) x.frame("Gone from the working tree. The staging area and the nodes still have it.");
+    if (n) x.frame("Gone from your folder. The staging area and the commits still have it.");
   },
-  mv(x, [a, b]) { if (!a || !b) die("mv: missing file operand", 1); const p = needHere(x, a); let q = needHere(x, b); if (!has(x.s.files, p)) die(`mv: cannot stat '${a}': No such file or directory`, 1); if (isDir(x.s, q)) q += "/" + p.split("/").pop(); x.s.files[q] = x.s.files[p]; if (p !== q) delete x.s.files[p]; x.frame(`${p} is now called ${q}, only in the working tree.`); },
-  cp(x, [a, b]) { if (!a || !b) die("cp: missing file operand", 1); const p = needHere(x, a); let q = needHere(x, b); if (!has(x.s.files, p)) die(`cp: cannot stat '${a}': No such file or directory`, 1); if (isDir(x.s, q)) q += "/" + p.split("/").pop(); x.s.files[q] = x.s.files[p]; x.frame(`A copy, ${q}, is in the working tree.`); },
+  mv(x, [a, b]) { if (!a || !b) die("mv: missing file operand", 1); const p = needHere(x, a); let q = needHere(x, b); if (!has(x.s.files, p)) die(`mv: cannot stat '${a}': No such file or directory`, 1); if (isDir(x.s, q)) q += "/" + p.split("/").pop(); x.s.files[q] = x.s.files[p]; if (p !== q) delete x.s.files[p]; x.frame(`${p} is now called ${q}, only in your folder.`); },
+  cp(x, [a, b]) { if (!a || !b) die("cp: missing file operand", 1); const p = needHere(x, a); let q = needHere(x, b); if (!has(x.s.files, p)) die(`cp: cannot stat '${a}': No such file or directory`, 1); if (isDir(x.s, q)) q += "/" + p.split("/").pop(); x.s.files[q] = x.s.files[p]; x.frame(`A copy, ${q}, is in your folder.`); },
   edit(x, [a]) { if (!a) die("Which file? For example: edit services.txt", 1); const p = needHere(x, a); if (isDir(x.s, p)) die(`${a} is a folder.`, 1); x.editor = { path: p, text: x.s.files[p] ?? "" }; },
   clear(x) { x.clear = true; },
   help(x) { x.out("git …   gh …   ls  cat  echo \"text\" > FILE  edit FILE  touch  mkdir  mv  cp  rm  cd  pwd  clear"); },
@@ -74,7 +74,7 @@ export class Sim {
         try {
           r.code = 0; if (!has(tools, name)) die(`${name}: command not found. Type help to see what this simulator has.`, 127); if (j.to) needHere(x, j.to.path);
           r.code = tools[name](x, args) || 0;
-          if (j.to) { const p = needHere(x, j.to.path), t = r.out.splice(at).map(l => l.t + "\n").join(""), old = this.s.files[p]; this.s.files[p] = (j.to.add ? old ?? "" : "") + t; x.frame(old === undefined ? `${p} is a new file in the working tree. Git does not track it yet.` : `${p} changed in the working tree, nowhere else.`); }
+          if (j.to) { const p = needHere(x, j.to.path), t = r.out.splice(at).map(l => l.t + "\n").join(""), old = this.s.files[p]; this.s.files[p] = (j.to.add ? old ?? "" : "") + t; x.frame(old === undefined ? `${p} is a new file in your folder. Git does not track it yet.` : `${p} changed in your folder, nowhere else.`); }
         } catch (e) { if (!(e instanceof GitError)) throw e; if (!e.keep) { this.s = kept; r.frames.length = frames; } r.code = e.code; if (e.message) x.out(e.message, "err"); }
       }
     } catch (e) { if (!(e instanceof GitError)) throw e; r.code = e.code; x.out(e.message, "err"); }
@@ -83,5 +83,5 @@ export class Sim {
     r.before = before; r.moved = was !== JSON.stringify(this.s); return r;
   }
   /** What the editor does when you save. */
-  save(path, text) { const old = this.s.files[path], before = clone(this.s); if (text && !text.endsWith("\n")) text += "\n"; this.s.files[path] = text; return { line: `save ${path}`, out: [], code: 0, before, moved: old !== text, frames: [{ text: old === undefined ? `${path} is a new file in the working tree.` : old === text ? "Saved without a change." : `${path} changed in the working tree, nowhere else.`, s: clone(this.s) }] }; }
+  save(path, text) { const old = this.s.files[path], before = clone(this.s); if (text && !text.endsWith("\n")) text += "\n"; this.s.files[path] = text; return { line: `save ${path}`, out: [], code: 0, before, moved: old !== text, frames: [{ text: old === undefined ? `${path} is a new file in your folder.` : old === text ? "Saved without a change." : `${path} changed in your folder, nowhere else.`, s: clone(this.s) }] }; }
 }
