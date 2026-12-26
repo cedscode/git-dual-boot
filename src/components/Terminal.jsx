@@ -10,15 +10,16 @@ const Prompt = ({ p }) => <><span className="pw">{p.where}</span>{p.b && <span c
 
 /** Under the prompt: what every word means, while it is being typed. */
 function Words({ line, s }) {
-  if (!line.trim()) return <div className="words idle"><p>Type a command. It is explained here, and the map shows what it would do.</p></div>;
+  if (!line.trim()) return <div className="words idle"><p>While you type, every word is explained here.</p></div>;
   const { words, could } = explain(line, s);
   return <div className="words"><ul>{words.map((x, i) => <li key={i} className={`${x.kind} ${x.says ? "" : x.open ? "open" : "odd"}`}><code>{x.w}</code><span>{x.says ?? (x.open ? (could.length ? "keep typing…" : "not known yet") : "not known here")}</span></li>)}</ul>
     {could.length > 0 && <div className="could"><b>Could become</b>{could.map(c => <p key={c.w}><code>{c.w}</code> {c.says}</p>)}</div>}</div>;
 }
-export const Terminal = forwardRef(function Terminal({ log, s, past, onRun, line, setLine, wins, children }, ref) {
+export const Terminal = forwardRef(function Terminal({ log, s, past, onRun, line, setLine, wins, note, children }, ref) {
   const [opts, setOpts] = useState([]), input = useRef(null), end = useRef(null), at = useRef(-1), old = past.current;
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus(), type: t => { setLine(l => (l && !/\s$/.test(l) ? l + " " : l) + t); input.current?.focus(); } }), []);
   useEffect(() => { const b = end.current; b.scrollTop = b.scrollHeight; }, [log, opts]);
+  useEffect(() => { const b = end.current, o = new ResizeObserver(() => { b.scrollTop = b.scrollHeight; }); o.observe(b); return () => o.disconnect(); }, []); // the newest text stays in sight when the room changes
   const walk = d => { const n = Math.min(old.length - 1, Math.max(-1, at.current + d)); at.current = n; setLine(n < 0 ? "" : old[old.length - 1 - n]); };
   const key = e => {
     if (e.altKey) return; if (e.key === "Enter") { e.preventDefault(); if (line.trim() && old.at(-1) !== line) old.push(line); at.current = -1; setLine(""); setOpts([]); onRun(line); }
@@ -26,9 +27,9 @@ export const Terminal = forwardRef(function Terminal({ log, s, past, onRun, line
     else if (e.key === "Tab" && !e.shiftKey && line.trim()) { e.preventDefault(); const c = complete(line, s); setLine(c.line); setOpts(c.options); }
     else if (e.key === "c" && e.ctrlKey && !String(getSelection())) { setLine(""); setOpts([]); }
   };
-  return <div className="shell"><div className="term" ref={end} onClick={() => { if (!String(getSelection())) input.current?.focus(); }}><div aria-live="polite">{log.map((l, i) => <div key={i} className="entry">{l.line !== null && <div className="cmd"><Prompt p={l.p} />{l.line}</div>}{l.out.map((o, j) => <div key={j} className={`o ${o.c}`}>{o.t || " "}</div>)}</div>)}</div>{opts.length > 0 && <div className="o dim">{opts.join("  ")}</div>}</div>
-    <label className={`cmd now ${wins ? "wins" : ""}`}><Prompt p={prompt(s)} /><input id="line" ref={input} value={line} onChange={e => { setLine(e.target.value); setOpts([]); }} onKeyDown={key} autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="Command line" />{wins && <span className="enter" aria-hidden="true">Enter ↵</span>}</label>
-    <div className="below">{children}{(line.trim() || !children) && <Words line={line} s={s} />}</div></div>;
+  return <div className="shell"><div className="console"><div className="term" ref={end} onClick={() => { if (!String(getSelection())) input.current?.focus(); }}><div aria-live="polite">{log.map((l, i) => <div key={i} className="entry">{l.line !== null && <div className="cmd"><Prompt p={l.p} />{l.line}</div>}{l.out.map((o, j) => <div key={j} className={`o ${o.c}`}>{o.t || " "}</div>)}</div>)}</div>{opts.length > 0 && <div className="o dim">{opts.join("  ")}</div>}</div>
+    <label className={`cmd now ${wins ? "wins" : ""}`}><Prompt p={prompt(s)} /><input id="line" ref={input} value={line} onChange={e => { setLine(e.target.value); setOpts([]); }} onKeyDown={key} autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="Command line" /></label></div>
+    <div className="below">{line.trim() ? children : note}{(line.trim() || !note) && <Words line={line} s={s} />}</div></div>;
 });
 
 export function Editor({ file, onSave, onClose, onText, children }) {

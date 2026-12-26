@@ -38,7 +38,7 @@ Everything to read is in one card on the left: the task, your line, and what the
 | Key | Does |
 |---|---|
 | Tab, Up, Down | Complete a word, walk through old lines |
-| F1 | A hint. The fourth one is the full answer |
+| F1 | A hint, in the test missions. The fourth one is the full answer. All other missions show the next command |
 | F2 | Open the commands |
 | F3 | Switch between Now and Goal |
 | Alt+Left, Alt+Right | One move back or forward |
@@ -48,6 +48,8 @@ There are 37 missions in 7 chapters, about 4 hours, and a playground without tas
 ## Your progress
 
 It is saved in `progress.json` in this folder, with a second copy in the browser. "Reset progress" on the home page starts again from zero.
+
+`npm run status` says in a few lines whether you are comfortable with Git: the first five chapters have to be known. Normal missions show the next command, so only the test missions count. A test is passed with one hint at most. If it took more, wait two days before you try again, because right after seeing the answer it proves nothing. Rewriting history and accidents are a bonus.
 
 ## Folders
 

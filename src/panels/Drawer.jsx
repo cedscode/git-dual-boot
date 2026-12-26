@@ -34,7 +34,7 @@ const Key = ({ tour }) => <div className="keys-of"><p>Work moves from left to ri
   <div><dt><span className="mark"><Icon name="ring" />to do</span></dt><dd>The step changes this place.</dd></div>
   <div><dt><span className="mark on"><Icon name="check" />done</span></dt><dd>Your line finishes the step here.</dd></div>
   <div><dt><span className="mark some"><Icon name="ring" />changed</span></dt><dd>Something moved here, but the step is not finished.</dd></div></dl>
-  <h3>Keys</h3><dl><div><dt><kbd>Tab</kbd></dt><dd>finishes a word</dd></div><div><dt><kbd>F1</kbd></dt><dd>a hint. The fourth one is the answer</dd></div><div><dt><kbd>F2</kbd></dt><dd>all commands</dd></div><div><dt><kbd>F3</kbd></dt><dd>switches between Now and Goal</dd></div><div><dt><kbd>Alt</kbd> <kbd>←</kbd></dt><dd>one move back in time. Alt → goes forward</dd></div></dl>
+  <h3>Keys</h3><dl><div><dt><kbd>Tab</kbd></dt><dd>finishes a word</dd></div><div><dt><kbd>F1</kbd></dt><dd>a hint, in the test missions. The fourth one is the answer</dd></div><div><dt><kbd>F2</kbd></dt><dd>all commands</dd></div><div><dt><kbd>F3</kbd></dt><dd>switches between Now and Goal</dd></div><div><dt><kbd>Alt</kbd> <kbd>←</kbd></dt><dd>one move back in time. Alt → goes forward</dd></div></dl>
   <div className="acts"><Button kind="main" onClick={tour}>Play the tutorial</Button></div></div>;
 
 export function Drawer({ d, onClose, tour, ...at }) {

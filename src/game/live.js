@@ -12,6 +12,16 @@ export function peek(play, line, edit = null) {
   if (st) { const p = view(sim.s, r); p.was = view(play.start); try { wins = !!st.check(p); } catch { /* the world is not far enough for this check */ } }
   return { s: sim.s, ok: !r.code, moved: r.moved, moves: r.frames.map(f => f.text), said: r.out.find(o => o.c === "err")?.t ?? "", opens: r.editor?.path ?? null, wins, open: !edit && explain(line, play.sim.s).words.some(w => w.open), hit: touched(play.start, sim.s) };
 }
+/** What to type now: the first thing of the shortest rest of the answer that still finishes the step from here. null: no rest of it does. */
+export function nextOf(play) {
+  if (!play.step) return null; const all = answers(play.step, clone(play.start));
+  for (let i = all.length - 1; i >= 0; i--) {
+    const q = Object.assign(Object.create(Object.getPrototypeOf(play)), play, { sim: new Sim(clone(play.sim.s)) }), rest = all.slice(i); let wins = false;
+    for (const a of rest) { const r = peek(q, typeof a === "string" ? a : "", typeof a === "string" ? null : { path: a.edit, text: a.text }); wins = r.wins; q.sim = new Sim(r.s); if (wins) break; }
+    if (wins) return { do: rest[0], at: i + 1, of: all.length };
+  }
+  return null;
+}
 /** Where a step should end: its own answer, played on a copy. It shows the result and never the command. */
 export function goalOf(play) {
   if (!play.step) return null; const sim = new Sim(clone(play.start)), moves = [];
